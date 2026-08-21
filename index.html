@@ -5,30 +5,53 @@
     <meta charset="UTF-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;800;900&family=Playfair+Display:ital,wght@0,600;1,400&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/style.css">
     <link rel="icon" href="img/flowers.png" type="image/x-icon">
-    <title>Flowers</title>
+    <title>Flores Amarillas ✨ Un Regalo Especial</title>
 </head>
 
 <body>
     <canvas id="bg"></canvas>
-    <div class="content">
-        <div class="greetings">
-            <span>H</span>
-            <span>o</span>
-            <span>l</span>
-            <span>a</span>
-            <span>!</span>
+    
+    <div class="ambient-glow"></div>
+
+    <main class="content-wrapper">
+        <div class="glass-card">
+            <div class="badge">
+                <span class="badge-icon">🌻</span>
+                <span>Un Detalle Especial</span>
+                <span class="badge-icon"></span>
+            </div>
+
+            <h1 class="greetings" aria-label="¡Hola!">
+                <span style="--i:1">¡</span>
+                <span style="--i:2">H</span>
+                <span style="--i:3">o</span>
+                <span style="--i:4">l</span>
+                <span style="--i:5">a</span>
+                <span style="--i:6">!</span>
+            </h1>
+
+            <p class="description">
+                Este detalle fue preparado especialmente con mucho cariño para ti.
+            </p>
+
+            <div class="action-container">
+                <a href="flower.html" class="btn-surprise" id="btn-surprise" title="Abrir sorpresa de flores">
+                    <span class="btn-text">Toca para abrir</span>
+                    <span class="btn-icon">🌻</span>
+                    <span class="btn-shine"></span>
+                </a>
+            </div>
+
+            <div class="card-footer">
+                <span class="heart-pulse">💛</span> Haz clic para descubrir tu regalo
+            </div>
         </div>
-        <div class="description">
-            <span>ESTE DETALLE ES PARA TI </span>
-        </div>
-        <div class="button">
-            <button class="botones">
-                <a href="flower.html" style="color: #fff;">CLICK AQUÍ</a>
-            </button>
-        </div>
-    </div>
+    </main>
 
     <script>
         const canvas = document.getElementById('bg');
@@ -55,15 +78,15 @@
         let pIdx = 0, pNext = 1, tPalette = 0;
         const PALETTE_DUR = 6000;
 
-        const NUM_STARS = 280;
+        const NUM_STARS = 240;
         const stars = [];
 
         for (let i = 0; i < NUM_STARS; i++) {
-            const size = Math.random() * 2.4 + 0.3;
+            const size = Math.random() * 2.2 + 0.3;
             const warm = Math.random();
             let color;
-            if (warm < 0.12)      color = `hsl(${45 + Math.random()*30}, 100%, 92%)`;
-            else if (warm < 0.22) color = `hsl(${200 + Math.random()*40}, 80%, 88%)`;
+            if (warm < 0.18)      color = `hsl(${45 + Math.random()*30}, 100%, 92%)`;
+            else if (warm < 0.30) color = `hsl(${200 + Math.random()*40}, 80%, 88%)`;
             else                  color = '#ffffff';
 
             stars.push({
@@ -74,6 +97,21 @@
                 twinkleSpeed: Math.random() * 0.018 + 0.004,
                 twinkleOffset: Math.random() * Math.PI * 2,
                 color,
+            });
+        }
+
+        // Floating golden fireflies / ember particles
+        const NUM_FIREFLIES = 30;
+        const fireflies = [];
+        for (let i = 0; i < NUM_FIREFLIES; i++) {
+            fireflies.push({
+                x: Math.random() * (window.innerWidth || 1000),
+                y: Math.random() * (window.innerHeight || 1000),
+                size: Math.random() * 2.2 + 0.8,
+                speedY: Math.random() * 0.45 + 0.15,
+                speedX: (Math.random() - 0.5) * 0.3,
+                baseAlpha: Math.random() * 0.5 + 0.3,
+                offset: Math.random() * Math.PI * 2
             });
         }
 
@@ -125,6 +163,8 @@
             ctx.fillRect(0, 0, W, H);
 
             const t2 = ts * 0.001;
+            
+            // Draw Stars
             for (const s of stars) {
                 const tw    = Math.sin(t2 * s.twinkleSpeed * 6 + s.twinkleOffset);
                 const alpha = Math.max(0.05, Math.min(1, s.baseAlpha + tw * 0.28));
@@ -150,6 +190,31 @@
                 ctx.restore();
             }
 
+            // Draw Golden Floating Embers
+            for (const f of fireflies) {
+                f.y -= f.speedY;
+                f.x += Math.sin(t2 * 1.5 + f.offset) * 0.5 + f.speedX;
+
+                if (f.y < -10) {
+                    f.y = H + 10;
+                    f.x = Math.random() * W;
+                }
+                if (f.x < -10) f.x = W + 10;
+                if (f.x > W + 10) f.x = -10;
+
+                const fAlpha = Math.max(0.1, f.baseAlpha * (0.65 + 0.35 * Math.sin(t2 * 2.5 + f.offset)));
+                ctx.save();
+                ctx.globalAlpha = fAlpha;
+                ctx.fillStyle = '#ffe066';
+                ctx.shadowColor = '#ffd700';
+                ctx.shadowBlur = f.size * 7;
+                ctx.beginPath();
+                ctx.arc(f.x, f.y, f.size, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+
+            // Draw Shooting Stars
             for (let i = 0; i < shooters.length; i++) {
                 timers[i] -= dt;
                 const s = shooters[i];
@@ -198,3 +263,4 @@
 </body>
 
 </html>
+
